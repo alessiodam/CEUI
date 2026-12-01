@@ -1,7 +1,7 @@
 project = "CEUI"
 author = "Alessio D'Ambrosio"
 copyright = "2026, Alessio D'Ambrosio"
-release = version = "1.0.0"
+release = version = "0.1.0"
 
 extensions = [
     "myst_parser",

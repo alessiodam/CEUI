@@ -33,7 +33,29 @@ a git submodule under `vendor/ceui`:
 git submodule add https://github.com/alessiodam/CEUI vendor/ceui
 ```
 
+CEUI is released in numbered versions, listed on the [releases page](https://github.com/alessiodam/CEUI/releases).
+Pin the submodule to the newest one instead of whatever `main` holds today:
+
+```sh
+git -C vendor/ceui checkout "$(git -C vendor/ceui describe --tags --abbrev=0 origin/main)"
+git add vendor/ceui
+```
+
 When someone clones your project later, they fetch it with `git submodule update --init`.
+
+### Updating CEUI
+
+Fetch the new tags, check out the version you want and commit the submodule:
+
+```sh
+git -C vendor/ceui fetch --tags
+git -C vendor/ceui checkout "$(git -C vendor/ceui describe --tags --abbrev=0 origin/main)"
+git add vendor/ceui
+git commit -m "Update CEUI"
+```
+
+Versions follow `MAJOR.MINOR.PATCH`. While CEUI is at `0.x`, a new minor version can change the API; its release
+notes say what changed and how to update your code. A new patch version only fixes bugs.
 
 ## The makefile
 

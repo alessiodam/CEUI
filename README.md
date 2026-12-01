@@ -25,7 +25,11 @@ Add CEUI as a submodule under `vendor/`:
 
 ```sh
 git submodule add https://github.com/alessiodam/CEUI vendor/ceui
+git -C vendor/ceui checkout "$(git -C vendor/ceui describe --tags --abbrev=0 origin/main)"
 ```
+
+This pins the newest [release](https://github.com/alessiodam/CEUI/releases). Run the same `checkout` after
+`git -C vendor/ceui fetch --tags` to update.
 
 Then include it in your makefile, before the toolchain:
 
