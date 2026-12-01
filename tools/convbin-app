@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+"$@"
+input=""
+output=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -i) input="$2"; shift ;;
+    -o) output="$2"; shift ;;
+  esac
+  shift
+done
+size=$(awk '$1 == ".data" && $3 ~ /^0x/ { print $3; exit }' "${input%.*}.map")
+size=$((size))
+bytes=$(printf '\\%03o\\%03o\\%03o' $((size & 255)) $(((size >> 8) & 255)) $(((size >> 16) & 255)))
+printf "$bytes" | dd of="$output" bs=1 seek=358 conv=notrunc status=none

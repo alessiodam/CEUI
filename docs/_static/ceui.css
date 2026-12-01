@@ -1,0 +1,120 @@
+:root,
+html.light {
+  --ceui-bg: rgb(244, 245, 247);
+  --ceui-surface: rgb(255, 255, 255);
+  --ceui-raised: rgb(230, 233, 238);
+  --ceui-line: rgb(200, 204, 212);
+  --ceui-muted: rgb(100, 107, 120);
+  --ceui-text: rgb(22, 25, 31);
+  --ceui-accent: rgb(37, 99, 235);
+  --ceui-on-accent: rgb(255, 255, 255);
+  --ceui-radius: 2px;
+
+  --accent-9: var(--ceui-accent);
+  --sy-c-background: var(--ceui-bg);
+  --sy-c-surface: var(--ceui-raised);
+  --sy-c-border: var(--ceui-line);
+  --sy-c-divider: var(--ceui-line);
+  --sy-c-text: var(--ceui-text);
+  --sy-c-bold: var(--ceui-text);
+  --sy-c-heading: var(--ceui-text);
+  --sy-c-light: var(--ceui-muted);
+  --sy-c-link: var(--ceui-accent);
+  --sy-c-foot-background: var(--ceui-surface);
+  --sy-c-background-dropback: rgba(244, 245, 247, 0.9);
+  --yue-c-th-background: var(--ceui-raised);
+  --yue-c-th-border: var(--ceui-line);
+  --yue-c-td-border: var(--ceui-line);
+  --yue-c-table-border: var(--ceui-line);
+  --yue-c-row-background: var(--ceui-surface);
+  --yue-c-hr: var(--ceui-line);
+  --sd-color-card-background: var(--ceui-surface);
+  --sd-color-card-border: var(--ceui-line);
+  --sd-color-card-border-hover: var(--ceui-accent);
+  --sd-color-primary: var(--ceui-accent);
+  --sd-color-primary-text: var(--ceui-on-accent);
+  --sd-color-tabs-label-active: var(--ceui-accent);
+  --sd-color-tabs-underline-active: var(--ceui-accent);
+}
+
+html.dark {
+  --ceui-bg: rgb(17, 18, 23);
+  --ceui-surface: rgb(28, 30, 38);
+  --ceui-raised: rgb(42, 45, 56);
+  --ceui-line: rgb(62, 66, 80);
+  --ceui-muted: rgb(140, 146, 160);
+  --ceui-text: rgb(232, 234, 240);
+  --ceui-accent: rgb(96, 150, 255);
+  --ceui-on-accent: rgb(10, 12, 18);
+  --sy-c-background-dropback: rgba(17, 18, 23, 0.9);
+}
+
+body {
+  background-color: var(--ceui-bg);
+  color: var(--ceui-text);
+}
+
+.sd-card {
+  border: 1px solid var(--ceui-line);
+  border-radius: var(--ceui-radius);
+  background-color: var(--ceui-surface);
+  box-shadow: none !important;
+}
+
+.sd-card:hover {
+  border-color: var(--ceui-accent);
+}
+
+.yue .highlight,
+.yue .literal-block-wrapper {
+  --radius: var(--ceui-radius);
+}
+
+.yue pre.literal-block,
+.yue .table-wrapper,
+.yue .sidebar,
+.admonition,
+.sd-tab-set,
+.searchbox input,
+.searchform input[name="q"] {
+  border-radius: var(--ceui-radius);
+}
+
+.yue .table-wrapper {
+  border: 1px solid var(--ceui-line);
+}
+
+.yue code.literal {
+  border-radius: var(--ceui-radius);
+}
+
+.yue img.screen,
+.yue figure.screen img,
+.yue .screen img {
+  image-rendering: pixelated;
+  width: 640px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--ceui-line);
+  border-radius: var(--ceui-radius);
+}
+
+.yue .sd-card img.screen,
+.yue .sd-card .screen img {
+  width: 100%;
+}
+
+.yue figure.screen figcaption {
+  color: var(--ceui-muted);
+}
+
+.yue video.tour {
+  display: block;
+  width: 640px;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid var(--ceui-line);
+  border-radius: var(--ceui-radius);
+  background-color: var(--ceui-surface);
+}
