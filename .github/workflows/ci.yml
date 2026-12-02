@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CEDEV_URL: https://github.com/CE-Programming/toolchain/releases/download/v15.0/CEdev-Linux.tar.gz
+  CEDEV_SHA256: 85f4794a617b134249a9cba8a084414e86e16d2a68377b1d72ace30c636dbdf9
+  APP_TOOLS_REF: 0fb268f179725d1727c18720343649460c72e629
+  CLANG_FORMAT_VERSION: 23.1.5
+  CEBOX_VERSION: v0.3.0
+  CE_ROM_URL: https://portfolio-s3.alessiodam.dev/ti84pce/ce.rom.gpg
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx run "clang-format==$CLANG_FORMAT_VERSION" --dry-run --Werror src/*.c include/*.h examples/*/src/*
+
+  host:
+    name: Host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make -C tests/host
+
+  build:
+    name: Build (CE toolchain)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CE-Programming/app_tools
+          ref: ${{ env.APP_TOOLS_REF }}
+          path: app_tools
+          persist-credentials: false
+      - name: Install the CE toolchain
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL -o cedev.tar.gz "$CEDEV_URL"
+          echo "$CEDEV_SHA256  cedev.tar.gz" | sha256sum -c
+          tar xzf cedev.tar.gz
+          echo "$RUNNER_TEMP/CEdev/bin" >> "$GITHUB_PATH"
+      - name: Build examples, gallery and app installers, check size guards
+        run: |
+          make -C tests/cebox APP_TOOLS="$GITHUB_WORKSPACE/app_tools/installer" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -i 'warning:' "$RUNNER_TEMP/build.log"; then exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cebox-bin
+          path: tests/cebox/bin
+          if-no-files-found: error
+
+  cebox:
+    name: CEbox tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check for ROM secrets
+        id: rom
+        env:
+          CE_ROM_KEY: ${{ secrets.CE_ROM_KEY }}
+        run: |
+          if [ -n "$CE_ROM_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=CEbox tests skipped::Set the CE_ROM_KEY secret to run the CEbox tests."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.rom.outputs.available == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.rom.outputs.available == 'true'
+        with:
+          name: cebox-bin
+          path: tests/cebox/bin
+      - name: Run the CEbox tests
+        if: steps.rom.outputs.available == 'true'
+        uses: alessiodam/CEbox-action@5c5b073d9b984a6300609c9e9b3c77fcc0a49c36962f0385d9b39ccc543f3145 # main
+        with:
+          version: ${{ env.CEBOX_VERSION }}
+          rom-url: ${{ env.CE_ROM_URL }}
+          rom-passphrase: ${{ secrets.CE_ROM_KEY }}
+          paths: tests/cebox
+          artifact-name: cebox-results
